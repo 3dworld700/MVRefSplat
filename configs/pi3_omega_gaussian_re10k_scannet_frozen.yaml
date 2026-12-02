@@ -1,0 +1,146 @@
+# Standalone experiment. No inheritance from referring training configurations.
+name: pi3_omega_gaussian_re10k_scannet_frozen
+output_dir: outputs/${name}
+model:
+  _target_: mvggt.models.pi3_omega_gaussian.Pi3OmegaGaussianModel
+  geometry_checkpoint: ???
+  ckpt: null
+  gaussian_hidden_dim: 256
+  feature_layers: [8, 17, 26, 35]
+  sh_degree: 4
+  voxel_size: 0.002
+  frames_chunk_size: 4
+  use_checkpoint: true
+paths:
+  re10k: ???
+  scannet: ???
+  scannet_train_split: ???
+  scannet_val_split: ???
+train:
+  epochs: 15
+  max_steps: -1
+  seed: 666
+  dtype: bf16
+  num_workers: 4
+  min_context_views: 2
+  max_context_views: 24
+  target_views: 2
+  max_img_per_gpu: 24
+  max_batch_size: 12
+  resolution: [[448, 224], [448, 336], [448, 448]]
+  lr: 0.0002
+  clip_grad: 0.5
+  print_freq: 10
+  save_freq: 1000
+  eval_only: false
+test:
+  num_context_views: 24
+  num_target_views: 2
+  num_workers: 2
+  iters_per_test: -1
+  resolution: [[448, 336]]
+  export_samples: 4
+renderer:
+  near_plane: 0.01
+  far_plane: 100.0
+  view_chunk_size: 1
+loss:
+  _target_: mvggt.models.pi3_gaussian_loss.GaussianReconstructionLoss
+  mse_weight: 1.0
+  lpips_weight: 0.05
+  depth_weight: 0.0
+  opacity_weight: 0.0
+  depth_consistency_weight: 0.1
+  detach_consistency_reference: true
+  strict_finite: true
+  clamp_rgb: false
+data:
+  train:
+    RealEstate10K:
+      _target_: datasets.pi3_re10k_torch_dataset.RealEstate10KTorchDataset
+      data_root: ${paths.re10k}
+      split: train
+      index_file: nvs_train.json
+      resolution: ${train.resolution}
+      frame_num: 26
+      num_context_views: 24
+      num_target_views: 2
+      dynamic_context_views: true
+      min_context_views: 2
+      min_context_gap: 25
+      max_context_gap: 100
+      samples_per_scene: 10
+      chunk_cache_size: 2
+      intrinsic_crop_min: 0.77
+      shuffle: false
+      aug_crop: 0
+      aug_focal: false
+      mode: train
+      seed: 2024
+    ScanNet:
+      _target_: datasets.pi3_scannet_nvs_dataset.ScannetNVSDataset
+      data_root: ${paths.scannet}
+      split_file: ${paths.scannet_train_split}
+      exclude_split_file: ${paths.scannet_val_split}
+      resolution: ${train.resolution}
+      frame_num: 26
+      num_context_views: 24
+      num_target_views: 2
+      dynamic_context_views: true
+      min_context_views: 2
+      min_distance_between_context_views: 128
+      max_distance_between_context_views: 512
+      samples_per_scene: 10
+      intrinsic_source: color
+      intrinsic_crop_min: 0.77
+      shuffle: false
+      aug_crop: 0
+      aug_focal: false
+      mode: train
+      seed: 2024
+  test:
+    RealEstate10K:
+      _target_: datasets.pi3_re10k_torch_dataset.RealEstate10KTorchDataset
+      data_root: ${paths.re10k}
+      split: train
+      index_file: nvs_val.json
+      resolution: ${test.resolution}
+      frame_num: 26
+      num_context_views: 24
+      num_target_views: 2
+      dynamic_context_views: false
+      min_context_views: 2
+      min_context_gap: 25
+      max_context_gap: 100
+      samples_per_scene: 1
+      intrinsic_crop_min: 1.0
+      shuffle: false
+      aug_crop: 0
+      aug_focal: false
+      mode: test
+      seed: 2024
+    ScanNet:
+      _target_: datasets.pi3_scannet_nvs_dataset.ScannetNVSDataset
+      data_root: ${paths.scannet}
+      split_file: ${paths.scannet_val_split}
+      exclude_split_file: ${paths.scannet_train_split}
+      resolution: ${test.resolution}
+      frame_num: 26
+      num_context_views: 24
+      num_target_views: 2
+      dynamic_context_views: false
+      min_context_views: 2
+      min_distance_between_context_views: 128
+      max_distance_between_context_views: 512
+      samples_per_scene: 1
+      intrinsic_source: color
+      shuffle: false
+      aug_crop: 0
+      aug_focal: false
+      mode: test
+      seed: 2024
+hydra:
+  job:
+    chdir: false
+  run:
+    dir: ${output_dir}/hydra

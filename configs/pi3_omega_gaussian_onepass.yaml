@@ -1,0 +1,18 @@
+# Warm start full Pi3+GS weights, then traverse all eligible training scenes once.
+defaults:
+  - pi3_omega_gaussian_re10k_scannet_frozen
+  - _self_
+name: pi3_omega_gaussian_onepass
+model:
+  geometry_checkpoint: null
+  ckpt: null
+train:
+  require_warm_start: true
+  epochs: 1
+  max_steps: -1
+data:
+  train:
+    RealEstate10K:
+      samples_per_scene: 1
+    ScanNet:
+      samples_per_scene: 1

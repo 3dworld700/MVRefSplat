@@ -1,0 +1,9 @@
+defaults:
+  - omega_native_branch
+  - _self_
+
+name: omega_native_patch_pwam
+model:
+  pwam_token_scope: patch
+  branch_inter_frame_mode: native
+# Keep the baseline mask head, losses, initial-token branch seed and optimizer.

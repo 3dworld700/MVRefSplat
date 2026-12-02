@@ -1,0 +1,29 @@
+# Transfer the trained global + patch-only PWAM 2D branch, no new GS training.
+defaults:
+  - omega_probability_gs_referring
+  - _self_
+name: omega_global_patch_probability_gs_eval
+gs_mask_diagnostics:
+  enabled: false
+  top_k: 20
+  min_drop: 0.0
+model:
+  branch_inter_frame_mode: global
+  pwam_token_scope: patch
+  branch_start: initial_tokens
+  referring_checkpoint: null
+  verify_referring_backbone: true
+  require_referring_checkpoint: true
+  semantic_mode: probability
+  ckpt: null
+train:
+  eval_only: true
+  auto_resume: false
+  resume: null
+test:
+  batch_size: 1
+  max_img_per_gpu: 8
+  image_num_range: [8, 8]
+  resolution: [[518, 336]]
+  iters_per_test: -1
+  export_samples: 8

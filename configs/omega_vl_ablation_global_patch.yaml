@@ -1,0 +1,7 @@
+defaults:
+  - omega_vl_ablation_base
+  - _self_
+name: omega_vl_ablation_global_patch
+model:
+  branch_inter_frame_mode: global
+  pwam_token_scope: patch

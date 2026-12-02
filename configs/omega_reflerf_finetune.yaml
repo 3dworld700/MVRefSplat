@@ -1,0 +1,37 @@
+# Standalone runner: python scripts/finetune_omega_reflerf.py --config ...
+# Not a Hydra train_mvggt.py config: Ref-LERF has no ScanNet depth/pose GT.
+data_root: D:/BaiduNetdiskDownload/Ref-lerf/Ref-lerf
+scenes: [ramen, figurines, teatime, waldo_kitchen]
+# Optional directory containing <scene>/<frame_XXXXX>/<object>.png.
+# If null, ONLY <data_root>/<scene>/gt_mask is used for adaptation.
+# The supplied release's mask/ is test GT and NEVER a training fallback.
+train_mask_root: null
+supervision_label: GT-supervised-adaptation # user confirmed server has training-frame gt_mask/
+gs_checkpoint: null
+referring_checkpoint: null
+checkpoint: null
+text_model: ./ckpts/roberta-base
+verify_referring_backbone: true
+semantic_fusion: geometry # geometry=VMGF; voxel=original probability fusion
+output: outputs/omega_reflerf_finetune
+device: cuda:0
+precision: bf16
+seed: 42
+validation_fraction: 0.2 # split TRAIN expressions only; never official test
+validation_views_per_expression: 1 # deterministic midpoint anchor; avoids repeated-view validation cost
+num_views: 4
+mask_size_policy: strict # opt in via --mask-size-policy resize-small if same-FOV labels differ slightly
+max_mask_size_difference: 0.02
+train_size: [224, 224]
+eval_size: [512, 336]
+num_workers: 0
+epochs: 10
+sampling_unit: query # each (scene, object/category, normalized expression) once per full epoch
+steps_per_epoch: -1 # full loader, no 200-update truncation
+lr: 1.0e-5
+weight_decay: 0.05
+clip_grad: 1.0
+print_every: 10
+render_weight: 1.0
+direct_weight: 0.5
+layer_weight: 0.5 # sum of the eleven intermediate losses, matching existing GS loss

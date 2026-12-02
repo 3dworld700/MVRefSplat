@@ -1,0 +1,35 @@
+defaults:
+  - omega_native_branch
+  - _self_
+
+name: omega_probability_gs_referring
+model:
+  _target_: mvggt.models.omg_rendered_referring.OMGRenderedReferringModel
+  gs_checkpoint: ???
+  backbone_checkpoint: null
+  decoder_type: omega
+  decoder_init_checkpoint: null
+  branch_start: initial_tokens
+  referring_checkpoint: null
+  gaussian_hidden_dim: 256
+  sh_degree: 4
+  voxel_size: 0.002
+  frames_chunk_size: 4
+  ckpt: null
+loss:
+  train_loss:
+    _target_: mvggt.models.omg_rendered_referring.RenderedReferringLoss
+    weight_dict: {loss_mask: 1., loss_dice: 1.}
+    render_weight: 1.
+    direct_weight: 0.
+    layer_weight: 0.
+  test_loss: ${loss.train_loss}
+train:
+  batch_size: 1
+  max_img_per_gpu: 4
+  resume: null
+  auto_resume: false
+test:
+  batch_size: 1
+  max_img_per_gpu: 8
+  iters_per_test: -1

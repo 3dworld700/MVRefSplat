@@ -1,0 +1,47 @@
+# Fresh official MVGGT checkout: Omega visual backbone + original MVGGT branch.
+# Do not include train_mvggt_refer_lowres: its model keys are specific to Pi3.
+defaults:
+  - model: omg_mvggt_control
+  - data: example
+  - general: default
+  - extras: default
+  - override hydra/job_logging: custom
+  - override hydra/job_logging: custom_color
+  - _self_
+
+name: omega_backbone_only
+trainer: trainers.mvggt_trainer.MVGGTTrainer
+model:
+  backbone_checkpoint: ???
+  decoder_init_checkpoint: ???
+  text_model_name: ./ckpts/roberta-base
+  decoder_type: mvggt
+  branch_start: initial_tokens
+  ckpt: null
+train:
+  image_num_range: [4, 4]
+  max_img_per_gpu: 64
+  resolution: [[224, 224]]
+  num_epoch: 30
+  iters_per_epoch: 1000
+  print_freq: 10
+  clip_loss: 1000
+  optimizer:
+    lr: 1e-4
+  eval_only: false
+  resume: null
+  auto_resume: false
+test:
+  num_workers: 8
+  batch_size: 1
+  max_img_per_gpu: 64
+  print_freq: 10
+  iters_per_test: -1
+  image_num_range: [8, 8]
+  resolution: [[518, 336]]
+train_dataset:
+  ScanNet:
+    text_model_name: ${model.text_model_name}
+test_dataset:
+  ScanNet:
+    text_model_name: ${model.text_model_name}

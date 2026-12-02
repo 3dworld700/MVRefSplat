@@ -1,0 +1,64 @@
+# @package _global_
+model:
+  _target_: mvggt.models.omg_referring.OMGReferringModel
+  backbone_checkpoint: ckpts/VGGT-OMG/model.safetensors
+  text_model_name: ./ckpts/roberta-base
+  use_checkpoint: true
+  branch_start: initial_tokens
+  ckpt: null
+loss:
+  train_loss:
+    _target_: mvggt.models.omg_referring.OMGReferringLoss
+    weight_dict: {loss_mask: 1.0, loss_dice: 1.0}
+    layer_weight: 0.5
+  test_loss: ${loss.train_loss}
+
+# The original project keeps shared trainer defaults in its model config.
+# Keep them here too: selecting this model replaces model/mvggt.yaml entirely.
+train:
+  num_workers: 16
+  batch_size: 1
+  num_epoch: 80
+  iters_per_epoch: 800
+  print_freq: 40
+  base_seed: 666
+  model_dtype: bf16
+  dynamo_backend: 'NO'
+  dynamic_compile: true
+  gradient_accumulation_steps: 1
+  clip_grad: 1.0
+  clip_loss: 10
+  seed: 42
+  resume: null
+  auto_resume: true
+  start_epoch: 0
+  global_step: 0
+  world_size: 1
+  rank: -1
+  gpu: -1
+  dist_on_itp: false
+  find_unused_parameters: false
+  distributed: false
+  dist_url: env://
+  dist_backend: nccl
+  optimizer:
+    type: AdamW
+    lr: 5e-5
+    weight_decay: 5e-2
+    betas: [0.9, 0.95]
+    verbose: true
+    filter_bias_and_bn: true
+    encoder_lr: 5e-6
+  lr_scheduler:
+    type: OneCycleLR
+    max_lr: ${train.optimizer.lr}
+    pct_start: 0.0
+    anneal_strategy: cos
+    div_factor: 1000.0
+    final_div_factor: 100.0
+    total_steps: -1
+test:
+  num_workers: 16
+  batch_size: 1
+  print_freq: 10
+  iters_per_test: -1

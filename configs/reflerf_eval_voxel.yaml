@@ -1,0 +1,40 @@
+data_root: /root/autodl-fs/datasets/Ref-lerf
+scenes:
+- ramen
+- figurines
+- teatime
+- waldo_kitchen
+train_mask_root: null
+supervision_label: GT-supervised-adaptation
+gs_checkpoint: /root/autodl-fs/mvggt-main/outputs/omega_re10k_scannet_frozen_20261013_121308/ckpts/checkpoint_step_00026000/pytorch_model.bin
+referring_checkpoint: null
+checkpoint: /root/autodl-fs/mvggt-org/mvggt/outputs/reflerf_four_scenes_2000_records/best_model/pytorch_model.bin
+text_model: /root/autodl-fs/mvggt-main/ckpts/roberta-base
+verify_referring_backbone: true
+semantic_fusion: voxel
+output: outputs/reflerf_four_scenes_test_voxel
+device: cuda:0
+precision: bf16
+seed: 42
+validation_fraction: 0.2
+validation_views_per_expression: 1
+num_views: 4
+mask_size_policy: resize-small
+max_mask_size_difference: 0.02
+train_size:
+- 224
+- 224
+eval_size:
+- 512
+- 336
+num_workers: 0
+epochs: 10
+sampling_unit: query
+steps_per_epoch: -1
+lr: 1.0e-05
+weight_decay: 0.05
+clip_grad: 1.0
+print_every: 10
+render_weight: 1.0
+direct_weight: 0.5
+layer_weight: 0.5
