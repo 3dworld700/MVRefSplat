@@ -28,8 +28,8 @@ We propose the **Multimodal Visual Geometry Grounded Transformer (MVGGT)**, an e
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/sosppxo/mvggt.git
-cd mvggt
+git clone https://github.com/3dworld700/MVRefSplat.git
+cd MVRefSplat
 ```
 
 ### 2. Create conda environment
