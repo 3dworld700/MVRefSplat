@@ -16,13 +16,6 @@ This repository is the official implementation of **MVRefSplat**.
 
 ## 🚀 Method: MVRefSplat
 
-We propose the **Multimodal Visual Geometry Grounded Transformer (MVGGT)**, an end-to-end framework designed for efficiency and robustness.
-
-![MVGGT Architecture](https://sosppxo.github.io/mvggt.github.io/resources/figure3.png)
-*Figure 2: Architecture of MVGGT. It features a Frozen Reconstruction Branch (top) and a Trainable Multimodal Branch (bottom).*
-
-> **Note:** For interactive 3D visualizations and video comparisons with other methods, please visit our [**Project Page**](https://sosppxo.github.io/mvggt.github.io/).
-
 ## 🛠️ Installation
 
 ### 1. Clone the repository

@@ -1,5 +1,4 @@
 # Same training/data recipe as omega_backbone_only; switch the branch decoder
-# from Pi3-initialized MVGGT BlockRope to pretrained native Omega blocks.
 defaults:
   - omega_backbone_only
   - _self_

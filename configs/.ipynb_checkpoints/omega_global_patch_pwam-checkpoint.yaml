@@ -5,5 +5,9 @@ defaults:
 name: omega_native_patch_pwam
 model:
   pwam_token_scope: patch
-  branch_inter_frame_mode: native
+  branch_inter_frame_mode: global
+train:
+  iters_per_epoch: 2000
+test:
+  iters_per_test: -1
 # Keep the baseline mask head, losses, initial-token branch seed and optimizer.
