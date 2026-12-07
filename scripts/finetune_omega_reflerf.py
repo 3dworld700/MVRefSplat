@@ -98,7 +98,7 @@ def evaluate(model, loader, device, precision, export=None):
     for source in ('rendered', 'direct'):
         scene_macro[source] = {metric: float(np.mean([per_scene[scene][source][metric]
             for scene in nonempty_scenes])) for metric in ('mean_iou', 'acc25', 'acc50')}
-    result = dict(protocol='image-conditioned GS referring; target RGB is an input; predicted cameras; cropped MVGGT grid',
+    result = dict(protocol='image-conditioned GS referring; target RGB is an input; predicted cameras; ScanNet-style cropped grid',
                 aggregation='macro mean over expression-anchor-view records; empty GT excluded',
                 evaluated=len(rendered), empty_gt=empty, rendered=stats(rendered), direct=stats(direct),
                 per_scene=per_scene, scene_macro=scene_macro)
@@ -229,8 +229,8 @@ def main():
     from torch.utils.data import DataLoader
     from transformers import AutoTokenizer
     from datasets.reflerf_finetune import RefLerfFineTuneDataset
-    from mvggt.models.omg_rendered_referring import OMGRenderedReferringModel
-    from mvggt.models.loss import ReferringMaskLoss
+    from mvrefsplat.models.omg_rendered_referring import OMGRenderedReferringModel
+    from mvrefsplat.models.loss import ReferringMaskLoss
     random.seed(cfg['seed']); np.random.seed(cfg['seed']); torch.manual_seed(cfg['seed'])
     device = torch.device(cfg['device'])
     if device.type == 'cuda' and not torch.cuda.is_available():
@@ -249,7 +249,7 @@ def main():
     print('[Ref-LERF] Loading frozen GS and referring checkpoints; moving model to device...', flush=True)
     model = OMGRenderedReferringModel(gs_checkpoint=cfg['gs_checkpoint'],
         referring_checkpoint=cfg.get('referring_checkpoint'), ckpt=cfg.get('checkpoint'),
-        text_model_name=cfg['text_model'], decoder_type='omega', branch_start='initial_tokens',
+        text_model_name=cfg['text_model'], branch_start='initial_tokens',
         branch_inter_frame_mode='global', pwam_token_scope='patch', semantic_mode='probability',
         semantic_fusion=cfg['semantic_fusion'], freeze_referring_branch=False,
         verify_referring_backbone=cfg['verify_referring_backbone']).to(device)
@@ -309,7 +309,7 @@ def main():
         with (output / 'history.jsonl').open('a', encoding='utf-8') as stream:
             stream.write(json.dumps(row)+'\n')
         score = result['rendered']['mean_iou']
-        # Save model weights (compatible with eval_mvggt_reflerf.py --checkpoint).
+        # Save model weights (compatible with eval_mvrefsplat_reflerf.py --checkpoint).
         state = {k: v.detach().cpu() for k, v in model.state_dict().items()}
         torch.save(state, output / 'last_model.bin')
         if score > best:

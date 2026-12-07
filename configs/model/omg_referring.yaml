@@ -1,6 +1,6 @@
 # @package _global_
 model:
-  _target_: mvggt.models.omg_referring.OMGReferringModel
+  _target_: mvrefsplat.models.omg_referring.OMGReferringModel
   backbone_checkpoint: ckpts/VGGT-OMG/model.safetensors
   text_model_name: ./ckpts/roberta-base
   use_checkpoint: true
@@ -8,13 +8,13 @@ model:
   ckpt: null
 loss:
   train_loss:
-    _target_: mvggt.models.omg_referring.OMGReferringLoss
+    _target_: mvrefsplat.models.omg_referring.OMGReferringLoss
     weight_dict: {loss_mask: 1.0, loss_dice: 1.0}
     layer_weight: 0.5
   test_loss: ${loss.train_loss}
 
 # The original project keeps shared trainer defaults in its model config.
-# Keep them here too: selecting this model replaces model/mvggt.yaml entirely.
+# Keep them here too: selecting this model replaces model/mvrefsplat.yaml entirely.
 train:
   num_workers: 16
   batch_size: 1

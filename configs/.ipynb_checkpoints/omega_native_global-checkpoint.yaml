@@ -1,9 +1,0 @@
-defaults:
-  - omega_native_branch
-  - _self_
-
-name: omega_native_global
-model:
-  branch_inter_frame_mode: global
-# One-variable ablation: keep initial tokens, original mask head, native weights,
-# losses, inter-frame no-RoPE rule and the frozen backbone unchanged.

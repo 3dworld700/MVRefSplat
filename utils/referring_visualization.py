@@ -1,4 +1,4 @@
-"""Export bounded validation samples for original MVGGT and GS referring."""
+"""Export bounded validation samples for MVRefSplat referring."""
 import json
 import textwrap
 from pathlib import Path

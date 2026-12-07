@@ -1,5 +1,5 @@
 # Standalone runner: python scripts/finetune_omega_reflerf.py --config ...
-# Not a Hydra train_mvggt.py config: Ref-LERF has no ScanNet depth/pose GT.
+# Not a Hydra train_mvrefsplat.py config: Ref-LERF has no ScanNet depth/pose GT.
 data_root: D:/BaiduNetdiskDownload/Ref-lerf/Ref-lerf
 scenes: [ramen, figurines, teatime, waldo_kitchen]
 # Optional directory containing <scene>/<frame_XXXXX>/<object>.png.

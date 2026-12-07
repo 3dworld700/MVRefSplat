@@ -104,7 +104,7 @@ ckpts/
 
 ## 🔍 Inference
 
-Update the checkpoint path (train.resume) in eval_mvggt.sh, then run inference:
+Pass the frozen Omega-GS checkpoint, the trained global/patch PWAM checkpoint, the ScanNet root, and the RoBERTa directory to the evaluation script.
 ```bash
 GS_CKPT=/path/to/omega_gs
 REF_CKPT=/path/to/global_patch_2d_checkpoint
@@ -116,8 +116,11 @@ bash eval_mvrefsplat.sh "$GS_CKPT" "$REF_CKPT" "$SCANNET" "$ROBERTA"
 
 # Geometry-filtered probability fusion with the same branch and fixed MVRefer views
 bash eval_mvrefsplat.sh "$GS_CKPT" "$REF_CKPT" "$SCANNET" "$ROBERTA" \
+  +model.semantic_fusion=geometry \
   +test_dataset.ScanNet.validation_frames_path=data/mvrefer_val.json \
   +test_dataset.ScanNet.require_validation_frames=true
 ```
 
+## Acknowledgements
 
+MVRefSplat builds on the data pipeline and referring components from [MVGGT](https://github.com/sosppxo/mvggt) (Wu et al., CVPR 2026) and uses its MVRefer evaluation split. The Gaussian reconstruction and referring branches use the [VGGT-Omega backbone](third_party/vggt-omega), whose license is included with the dependency.

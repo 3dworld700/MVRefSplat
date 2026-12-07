@@ -5,7 +5,7 @@ train_dataset:
 
     ScanNet:
         _target_: datasets.scannet_dataset.ScannetDataset
-        data_root: /root/autodl-tmp/data/scannet_data
+        data_root: data/scannet_data
         text_model_name: ${model.text_model_name}
         dataset_source: 'scanrefer'
         z_far: 80
@@ -25,7 +25,7 @@ test_dataset:
 
     ScanNet:
         _target_: datasets.scannet_dataset.ScannetDataset
-        data_root: /root/autodl-tmp/data/scannet_data
+        data_root: data/scannet_data
         text_model_name: ${model.text_model_name}
         dataset_source: 'scanrefer'
         z_far: 80

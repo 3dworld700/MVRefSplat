@@ -208,7 +208,7 @@ def export(args):
     import torch
     from PIL import Image, ImageDraw
     from transformers import AutoTokenizer
-    from mvggt.models.omg_rendered_referring import OMGRenderedReferringModel
+    from mvrefsplat.models.omg_rendered_referring import OMGRenderedReferringModel
 
     resolve_inputs(args)
     if args.width % 16 or args.height % 16:
@@ -234,7 +234,7 @@ def export(args):
     model = OMGRenderedReferringModel(
         gs_checkpoint=args.gs_checkpoint, ckpt=args.checkpoint,
         referring_checkpoint=args.referring_checkpoint, text_model_name=args.text_model,
-        semantic_mode='probability', decoder_type='omega', use_checkpoint=False,
+        semantic_mode='probability', use_checkpoint=False,
         gaussian_hidden_dim=args.gaussian_hidden_dim, sh_degree=args.sh_degree,
         voxel_size=args.voxel_size, branch_start=args.branch_start,
         branch_inter_frame_mode=args.branch_inter_frame_mode,
@@ -284,7 +284,7 @@ def render(args):
     import numpy as np
     import torch
     from PIL import Image, ImageDraw
-    from mvggt.models.gaussian_renderer import GaussianRenderer
+    from mvrefsplat.models.gaussian_renderer import GaussianRenderer
 
     if not 0 <= args.overlay_alpha <= 1 or args.fps < 1 or args.seconds <= 0:
         raise ValueError('Invalid overlay alpha, fps or duration')
