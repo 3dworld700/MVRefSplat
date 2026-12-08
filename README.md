@@ -104,22 +104,24 @@ ckpts/
 
 ## 🔍 Inference
 
-Pass the frozen Omega-GS checkpoint, the ScanNet root, and the RoBERTa directory to the evaluation script. The second argument accepts either the trained global/patch PWAM 2D checkpoint or a full probability-GS fine-tuning checkpoint. Evaluation loads the referring branch from that checkpoint and checks that its aggregator weights match the supplied Omega-GS checkpoint.
+Pass a full MVRefSplat probability-GS fine-tuning checkpoint containing both `reconstruction.*` and `branch.*` weights, followed by the ScanNet root and the local RoBERTa directory.
+
 ```bash
-GS_CKPT=/path/to/omega_gs
-REF_CKPT=/path/to/global_patch_2d_checkpoint
+REF_CKPT=/path/to/omega_global_patch_probability_gs_finetune/ckpts/best_model/pytorch_model.bin
 SCANNET=/path/to/scannet_data
 ROBERTA=/path/to/roberta-base
 
 # Probability fusion with the global / patch-only PWAM branch
-bash eval_mvrefsplat.sh "$GS_CKPT" "$REF_CKPT" "$SCANNET" "$ROBERTA"
+bash eval_mvrefsplat.sh "$REF_CKPT" "$SCANNET" "$ROBERTA"
 
 # Geometry-filtered probability fusion with the same branch and fixed MVRefer views
-bash eval_mvrefsplat.sh "$GS_CKPT" "$REF_CKPT" "$SCANNET" "$ROBERTA" \
+bash eval_mvrefsplat.sh "$REF_CKPT" "$SCANNET" "$ROBERTA" \
   +model.semantic_fusion=geometry \
   +test_dataset.ScanNet.validation_frames_path=data/mvrefer_val.json \
   +test_dataset.ScanNet.require_validation_frames=true
 ```
+
+For a separate frozen Omega-GS checkpoint and 2D referring checkpoint, use `bash eval_mvrefsplat.sh "$GS_CKPT" "$REF_2D_CKPT" "$SCANNET" "$ROBERTA"`.
 
 ## Acknowledgements
 

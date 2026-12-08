@@ -23,7 +23,7 @@ def resolve_gs_checkpoint(path):
 
 
 class OMGRenderedReferringModel(nn.Module):
-    def __init__(self, gs_checkpoint, text_model_name='./ckpts/roberta-base',
+    def __init__(self, gs_checkpoint=None, text_model_name='./ckpts/roberta-base',
                  branch_start='initial_tokens', use_checkpoint=True, ckpt=None,
                  backbone_checkpoint=None, gaussian_hidden_dim=256, sh_degree=4,
                  voxel_size=.002, frames_chunk_size=4, referring_checkpoint=None,
@@ -34,8 +34,12 @@ class OMGRenderedReferringModel(nn.Module):
                  geometry_relative_tolerance=.05, geometry_absolute_tolerance=.01,
                  geometry_min_views=2, geometry_chunk_size=65536, geometry_check_depth=True):
         super().__init__()
-        if require_referring_checkpoint and not referring_checkpoint:
-            raise ValueError('Set referring_checkpoint to the trained global/patch 2D checkpoint')
+        if not gs_checkpoint and not ckpt:
+            raise ValueError('Set ckpt to a full MVRefSplat checkpoint or provide gs_checkpoint')
+        if not gs_checkpoint and referring_checkpoint:
+            raise ValueError('Branch transfer via referring_checkpoint requires gs_checkpoint')
+        if require_referring_checkpoint and not (referring_checkpoint or ckpt):
+            raise ValueError('Set ckpt to a full MVRefSplat checkpoint or provide referring_checkpoint')
         if semantic_mode not in ('probability', 'feature'):
             raise ValueError('semantic_mode must be probability or feature')
         if semantic_dim < 1 or semantic_hidden_dim < 1:
@@ -55,8 +59,16 @@ class OMGRenderedReferringModel(nn.Module):
         if branch_start not in ('initial_tokens', 'pretrained_input'):
             raise ValueError('branch_start must be initial_tokens or pretrained_input')
         self.branch_start = branch_start
+        full_state = None
+        if ckpt and not gs_checkpoint:
+            full_state = {key.removeprefix('module.'): value
+                          for key, value in load_checkpoint(resolve_gs_checkpoint(ckpt)).items()}
+            for prefix in ('reconstruction.', 'branch.'):
+                if not any(key.startswith(prefix) for key in full_state):
+                    raise ValueError(f'Full MVRefSplat checkpoint {ckpt} is missing {prefix} weights')
         self.reconstruction = OmegaGaussianModel(
-            ckpt=resolve_gs_checkpoint(gs_checkpoint), freeze_geometry=True,
+            ckpt=resolve_gs_checkpoint(gs_checkpoint) if gs_checkpoint else None,
+            require_geometry_checkpoint=bool(gs_checkpoint), freeze_geometry=True,
             gaussian_hidden_dim=gaussian_hidden_dim, sh_degree=sh_degree,
             voxel_size=voxel_size, frames_chunk_size=frames_chunk_size)
         self.reconstruction.requires_grad_(False).eval()
@@ -103,11 +115,13 @@ class OMGRenderedReferringModel(nn.Module):
                 nn.LayerNorm(semantic_dim), nn.Linear(semantic_dim, semantic_hidden_dim),
                 nn.GELU(), nn.Linear(semantic_hidden_dim, 1))
         self.renderer = GaussianRenderer(background_color=[0., 0., 0.])
-        if ckpt:
+        if full_state is not None:
+            self.load_state_dict(full_state, strict=True)
+        elif ckpt:
             self.load_state_dict(load_checkpoint(resolve_gs_checkpoint(ckpt)), strict=True)
-        print(f'[Rendered referring] strict GS init={gs_checkpoint}; '
+        print(f'[Rendered referring] GS weights={gs_checkpoint or ckpt}; '
               f'start={branch_start}; inter_frame={branch_inter_frame_mode}; PWAM={pwam_token_scope}; '
-              f'branch init={referring_checkpoint or "new"}; reconstruction frozen')
+              f'branch weights={ckpt or referring_checkpoint or "new"}; reconstruction frozen')
 
     @property
     def encoder(self):
