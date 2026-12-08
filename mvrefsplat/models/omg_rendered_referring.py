@@ -70,18 +70,23 @@ class OMGRenderedReferringModel(nn.Module):
             text_model_name, aggregator, self.fusion_pairs, use_checkpoint=use_checkpoint,
             inter_frame_mode=branch_inter_frame_mode, pwam_token_scope=pwam_token_scope)
         if referring_checkpoint:
-            # Transfer ONLY the trained text branch. Never overwrite the known
-            # GS reconstruction with the separate 2D model's backbone weights.
+            # Transfer the trained text branch into the frozen GS reconstruction.
             state = load_checkpoint(resolve_gs_checkpoint(referring_checkpoint))
             state = {k.removeprefix('module.'): value for k, value in state.items()}
             if verify_referring_backbone:
                 expected = aggregator.state_dict()
-                visual = {k[len('backbone.aggregator.'):]: value for k, value in state.items()
-                          if k.startswith('backbone.aggregator.')}
+                prefixes = ('backbone.aggregator.', 'reconstruction.backbone.aggregator.')
+                present = [prefix for prefix in prefixes if any(k.startswith(prefix) for k in state)]
+                if len(present) != 1:
+                    raise ValueError(f'Expected one aggregator in the referring checkpoint under {prefixes}; '
+                                     f'found {present}')
+                prefix = present[0]
+                visual = {k.removeprefix(prefix): value for k, value in state.items()
+                          if k.startswith(prefix)}
                 missing = set(expected) - set(visual)
                 different = [k for k in expected if k in visual and not torch.equal(expected[k], visual[k])]
                 if missing or different:
-                    raise ValueError('The 2D and GS aggregators differ; direct-mask parity is not guaranteed. '
+                    raise ValueError('The referring and GS checkpoint aggregators differ. '
                                      f'Missing={sorted(missing)[:5]}, different={different[:5]}. '
                                      'Use the matching frozen Omega GS checkpoint; only disable '
                                      'verify_referring_backbone for an explicitly intended transfer experiment.')

@@ -104,7 +104,7 @@ ckpts/
 
 ## 🔍 Inference
 
-Pass the frozen Omega-GS checkpoint, the trained global/patch PWAM checkpoint, the ScanNet root, and the RoBERTa directory to the evaluation script.
+Pass the frozen Omega-GS checkpoint, the ScanNet root, and the RoBERTa directory to the evaluation script. The second argument accepts either the trained global/patch PWAM 2D checkpoint or a full probability-GS fine-tuning checkpoint. Evaluation loads the referring branch from that checkpoint and checks that its aggregator weights match the supplied Omega-GS checkpoint.
 ```bash
 GS_CKPT=/path/to/omega_gs
 REF_CKPT=/path/to/global_patch_2d_checkpoint

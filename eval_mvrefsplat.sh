@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 if [ "$#" -lt 4 ]; then
-  echo "Usage: bash $0 GS_CHECKPOINT GLOBAL_PATCH_2D_CHECKPOINT SCANNET_ROOT ROBERTA_PATH [Hydra overrides...]"
+  echo "Usage: bash $0 GS_CHECKPOINT REFERRING_CHECKPOINT SCANNET_ROOT ROBERTA_PATH [Hydra overrides...]"
   exit 2
 fi
 gs_checkpoint="$1"; referring_checkpoint="$2"; scannet_root="$3"; text_path="$4"
