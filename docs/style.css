@@ -1,0 +1,253 @@
+/* The font files and their SIL Open Font Licenses are in assets/fonts. */
+@font-face {
+  font-family: "Google Sans";
+  src: url("assets/fonts/google-sans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans";
+  src: url("assets/fonts/noto-sans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --title: #363636;
+  --text: #4a4a4a;
+  --blue: #1677c2;
+  --display: "Google Sans", "Noto Sans", Arial, sans-serif;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+body { margin: 0; background: #fff; color: var(--text); font: 1rem/1.55 "Noto Sans", Arial, sans-serif; }
+h1, h2, p, figure { margin: 0; }
+h1, h2, strong { color: var(--title); font-weight: 600; }
+a { color: var(--blue); text-underline-offset: .18em; text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+img, video { display: block; width: 100%; height: auto; }
+svg { width: 1.12em; height: 1.12em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+.container { width: min(62rem, 100% - 2 * var(--gutter)); margin-inline: auto; }
+
+/* Compact project navigation */
+.navbar { display: flex; justify-content: center; align-items: center; }
+.home, .downloads summary {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  height: 3.25rem;
+  padding-inline: .9rem;
+  color: var(--text);
+  cursor: pointer;
+}
+.home svg { fill: currentColor; stroke: none; }
+.downloads { position: relative; }
+.downloads summary { list-style: none; }
+.downloads summary::-webkit-details-marker { display: none; }
+.downloads summary::after {
+  content: "";
+  width: .46rem;
+  height: .46rem;
+  border: solid #3273dc;
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.downloads[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.home:hover, .downloads summary:hover, .downloads[open] summary, .download-menu a:hover {
+  background: #f7f7f7;
+  color: var(--blue);
+  text-decoration: none;
+}
+.download-menu {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(16rem, 90vw);
+  padding-block: .42rem;
+  background: #fff;
+  border-top: 2px solid #ddd;
+  box-shadow: 0 7px 14px rgb(0 0 0 / 12%);
+  border-radius: 0 0 6px 6px;
+}
+.download-menu a { display: flex; justify-content: space-between; align-items: center; padding: .62rem 1rem; color: inherit; font-size: .94rem; }
+.download-menu small { color: #707070; font-size: .76rem; }
+
+/* Publication title and links */
+.publication-header {
+  width: min(72rem, 100% - 2 * var(--gutter));
+  padding-block: clamp(1.65rem, 3.6vw, 3rem) 2.4rem;
+  text-align: center;
+}
+.publication-title {
+  font: 600 clamp(2rem, 4vw, 3rem)/1.13 var(--display);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.publication-title span { display: inline-block; max-width: 100%; }
+.publication-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-top: 1.7rem;
+}
+.publication-links a {
+  --button: #363636;
+  display: inline-flex;
+  align-items: center;
+  gap: .47rem;
+  min-height: 2.5rem;
+  padding: .42rem 1.12rem;
+  border-radius: 99rem;
+  background: var(--button);
+  color: white;
+}
+.publication-links a:hover { --button: #202020; text-decoration: none; }
+
+/* One teaser video with chapter previews from the supplementary footage. */
+.teaser figure { max-width: 60rem; }
+.teaser video { aspect-ratio: auto 1440 / 640; background: #f5f8fc; border-radius: 8px; }
+.teaser figcaption {
+  max-width: 49rem;
+  margin: 1rem auto 2.25rem;
+  color: var(--text);
+  font: 400 1.25rem/1.4 var(--display);
+  text-align: center;
+  text-wrap: balance;
+}
+.results { background: #f5f5f5; padding-block: 1.5rem; }
+.results-carousel { position: relative; max-width: 71rem; width: calc(100% - 4.5rem); margin: auto; }
+.demo-scenes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * .85rem) / 4);
+  gap: .85rem;
+  overflow-x: auto;
+  scroll-padding-inline: 4px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 4px;
+  margin: -4px;
+}
+.demo-scenes::-webkit-scrollbar { display: none; }
+.demo-scenes button {
+  position: relative;
+  scroll-snap-align: start;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #272727;
+  box-shadow: 0 0 0 1px #0002;
+}
+.demo-scenes button[aria-current] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #209cee; }
+.demo-scenes button:focus-visible { outline: 3px solid #242424; outline-offset: 1px; }
+.demo-scenes button:hover img { filter: brightness(1.09); }
+.demo-scenes span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .2rem;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.6rem .85rem .6rem;
+  background: linear-gradient(transparent, rgb(0 0 0 / 80%));
+  color: #fff;
+  font: 500 1.08rem/1.3 var(--display);
+}
+.demo-scenes time { font: 400 .83rem/1 "Noto Sans", sans-serif; font-variant-numeric: tabular-nums; }
+.step {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  transform: translateY(-50%);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  box-shadow: 0 2px 9px rgb(0 0 0 / 20%);
+}
+.step svg { width: 1.3rem; height: 1.3rem; stroke-width: 2.5; }
+.step:hover { color: var(--blue); }
+.previous { left: -1.25rem; }
+.next { right: -1.25rem; }
+
+/* Paper sections */
+.section { margin-top: 3.25rem; }
+.section:last-child { padding-bottom: 3.75rem; }
+h2 { font-size: 2rem; line-height: 1.2; letter-spacing: -.022em; margin-bottom: 1.25rem; }
+p + p { margin-top: 1rem; }
+.prose { max-width: 48rem; text-align: justify; }
+.prose h2 { text-align: center; }
+.section figcaption { margin: .8rem auto 0; max-width: 48rem; font-size: .95rem; line-height: 1.5; text-align: center; text-wrap: balance; }
+.enlarge { display: block; cursor: zoom-in; }
+.task-layout { display: grid; grid-template-columns: minmax(0, 1fr) 45%; align-items: center; gap: clamp(2rem, 5vw, 4rem); }
+.task-layout figure { width: min(100%, 28rem); margin-inline: auto; }
+.task-layout strong, .acronym { white-space: nowrap; }
+.metric-figure img { flex: 0 0 100%; }
+.metric-figure {
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  max-width: 48rem;
+  margin: 1.75rem auto 0;
+  /* The page heading already contains the title printed above the drawing. */
+  aspect-ratio: 1536 / 900;
+}
+.footer { background: #fafafa; text-align: center; padding: 2.75rem var(--gutter) 3.5rem; }
+.footer p { margin-top: 1rem; font-size: .92rem; }
+.back-top { color: var(--title); font-weight: 600; }
+.back-top span { margin-left: .15em; }
+
+@media (max-width: 920px) {
+  .task-layout { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .demo-scenes span { padding: 1.45rem .55rem .5rem; font-size: .95rem; }
+  .demo-scenes time { font-size: .75rem; }
+}
+
+@media (max-width: 760px) {
+  .demo-scenes { grid-auto-columns: calc((100% - .85rem) / 2); }
+  .publication-links a { font-size: .92rem; padding-inline: .88rem; }
+  .prose { text-align: start; }
+}
+
+@media (max-width: 700px) {
+  .publication-header { padding-block: 1.2rem 1.7rem; }
+  .publication-title { font-size: clamp(1.38rem, 6.65vw, 2rem); }
+  .publication-links { margin-top: 1.35rem; row-gap: .55rem; }
+  .teaser figure { max-width: min(26rem, max(18rem, 53svh)); }
+  .teaser video { aspect-ratio: auto 840 / 1432; }
+  .teaser figcaption { font-size: 1.1rem; margin-block: .9rem 1.65rem; }
+  .results { padding-block: 1.25rem; }
+  .results-carousel { width: calc(100% - 3.5rem); }
+  .step { width: 2.2rem; height: 2.2rem; }
+  .previous { left: -1.1rem; }
+  .next { right: -1.1rem; }
+  h2 { font-size: 1.7rem; margin-bottom: 1rem; }
+  .section { margin-top: 2.4rem; }
+  .section:last-child { padding-bottom: 2.6rem; }
+  .section figcaption { font-size: .9rem; }
+}
+@media (max-width: 635px) {
+  .publication-links { max-width: 22rem; margin-inline: auto; }
+}
+@media (max-width: 560px) {
+  .demo-scenes span { font-size: .88rem; }
+  .demo-scenes time { font-size: .69rem; }
+}
+@media (max-width: 430px) {
+  .demo-scenes time { display: none; }
+}
+@media (max-width: 365px) {
+  .publication-links a { font-size: .85rem; padding-inline: .65rem; gap: .32rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

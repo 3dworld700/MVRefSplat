@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MVRefSplat reconstructs a 3D Gaussian scene and segments the object described by a text query from sparse RGB views.">
+  <title>MVRefSplat: Feed-Forward Multi-View Referring Segmentation with 3D Gaussian Splatting</title>
+  <link rel="preload" href="assets/fonts/google-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <header id="top">
+    <nav class="navbar" aria-label="Project resources">
+      <a class="home" href="#top" aria-label="MVRefSplat home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 11.2 12 2l4.5 3.8V4H20v4.7l3 2.5-1.8 2.1L12 5.6l-9.2 7.7zM4.5 13 12 6.7l7.5 6.3v8a1 1 0 0 1-1 1H14v-7h-4v7H5.5a1 1 0 0 1-1-1z"/></svg>
+      </a>
+    </nav>
+
+    <div class="publication-header container">
+      <h1 class="publication-title">MVRefSplat: <span>Feed-Forward Multi-View</span> <span>Referring Segmentation</span> <span>with 3D Gaussian Splatting</span></h1>
+      <!-- Add the author and affiliation lines here once approved for public release. -->
+      <nav class="publication-links" aria-label="Project links">
+        <a href="#demo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="4" fill="currentColor" stroke="none"/><path d="m10 9 5 3-5 3z" fill="var(--button)" stroke="var(--button)"/></svg>
+          Demo
+        </a>
+        <a href="#paper">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5h9l5 5v14H5z M14 3v5h5 M8.5 12h7 M8.5 16h7"/></svg>
+          Paper
+        </a>
+        <a href="https://github.com/3dworld700/MVRefSplat" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+          Code
+        </a>
+        <a href="https://huggingface.co/lucyhello3d/MVRefSplat" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M12 8v4 M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></svg>
+          Model
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="demo" class="teaser" aria-label="Referring segmentation demo">
+      <figure class="container">
+        <video id="referring-demo" controls muted loop playsinline preload="metadata" width="1440" height="640"
+               poster="assets/referring-demo-poster.jpg" data-mobile-poster="assets/referring-demo-poster-mobile.jpg"
+               aria-label="Ref-LERF demo with a text query, four RGB views and a rendered target mask"
+               aria-describedby="demo-caption">
+          <source media="(max-width: 700px)" src="assets/referring-input-output-demo-mobile.mp4" type="video/mp4">
+          <source src="assets/referring-input-output-demo.mp4" type="video/mp4">
+          <a href="assets/referring-input-output-demo.mp4">Download the Ref-LERF demo video</a>
+        </video>
+        <figcaption id="demo-caption">
+          <strong>MVRefSplat</strong> turns sparse RGB views and a text query into a 3D scene with the target highlighted in red.
+        </figcaption>
+      </figure>
+
+      <div class="results" hidden>
+        <div class="results-carousel" role="group" aria-label="Ref-LERF video chapters">
+          <button class="step previous" type="button" aria-label="Previous scene" aria-controls="referring-demo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <div class="demo-scenes">
+            <button type="button" data-start="0" aria-controls="referring-demo">
+              <img src="assets/chapter-ramen.jpg" width="512" height="336" alt="">
+              <span>Ramen <time datetime="PT0S">00:00</time></span>
+            </button>
+            <button type="button" data-start="5" aria-controls="referring-demo">
+              <img src="assets/chapter-teatime.jpg" width="512" height="336" alt="">
+              <span>Teatime <time datetime="PT5S">00:05</time></span>
+            </button>
+            <button type="button" data-start="10" aria-controls="referring-demo">
+              <img src="assets/chapter-figurines.jpg" width="512" height="336" alt="">
+              <span>Figurines <time datetime="PT10S">00:10</time></span>
+            </button>
+            <button type="button" data-start="15" aria-controls="referring-demo">
+              <img src="assets/chapter-waldo-kitchen.jpg" width="512" height="336" alt="">
+              <span>Waldo Kitchen <time datetime="PT15S">00:15</time></span>
+            </button>
+          </div>
+          <button class="step next" type="button" aria-label="Next scene" aria-controls="referring-demo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="abstract" class="section container prose">
+      <h2>Abstract</h2>
+      <p>Referring segmentation in 3D Gaussian scenes allows for natural language interaction with real-world environments. While recent approaches have demonstrated promising results, they often necessitate time-consuming scene-specific Gaussian reconstruction and referring representation optimization prior to deployment, restricting their practicality especially when only sparse RGB images can be obtained.</p>
+      <p>In this paper, we present <strong>MVRefSplat</strong>, a feed-forward framework that reconstructs the Gaussian scene and segments a target specified by language from sparse multi-view images, without relying on a pre-reconstructed scene or requiring per-scene optimization. Our method integrates a frozen reconstruction branch, which incorporates a pretrained Gaussian prediction head, alongside a trainable language-conditioned referring branch.</p>
+      <p>To leverage global information, we employ Global Cross-View Attention (GCVA) to integrate visual evidence spread over multiple observations. Additionally, Patch-Only Language Fusion (POLF) aligns image features with the referring expression. To link image-space predictions with the reconstructed scene, we propose Visibility-Aware Mask-to-Gaussian Fusion (VMGF), which selects valid observations using camera projection and depth consistency and aggregates their target probabilities onto Gaussians.</p>
+      <p>Extensive experiments on the MVRefer benchmark show that our method achieves state-of-the-art performance, outperforming MVGGT and setting a strong baseline for multi-view referring 3D Gaussian segmentation (MV-R3DGS).</p>
+    </section>
+
+    <section id="task" class="section container task-layout">
+      <div>
+        <h2>Task</h2>
+        <p>Feed-Forward Multi-View Referring Segmentation with 3D Gaussian Splatting (<strong>MV-R3DGS</strong>) takes a sparse set of RGB views of a scene and a referring expression, such as “the chair beside the desk.”</p>
+        <p>The goal is to reconstruct the scene as 3D Gaussians and segment the described object in a single feed-forward pass. The resulting 3D representation supports RGB rendering and target-mask rendering from different viewpoints.</p>
+      </div>
+      <figure>
+        <a class="enlarge" href="assets/r3dgs-vs-mv-r3dgs.png" target="_blank" rel="noopener" aria-label="Open the full-resolution task comparison in a new tab">
+          <img src="assets/r3dgs-vs-mv-r3dgs.png" width="1710" height="1800" loading="lazy" alt="Top (a) shows scene-specific R3DGS fitting a scene from dense views. Bottom (b) shows MVRefSplat predicting target Gaussians and a rendered mask from sparse RGB views and a text query in one pass.">
+        </a>
+        <figcaption>Scene-specific R3DGS and feed-forward <span class="acronym">MV-R3DGS</span> for the same referring expression.</figcaption>
+      </figure>
+    </section>
+
+    <section id="method" class="section container">
+      <h2>Method</h2>
+      <figure>
+        <a class="enlarge" href="assets/mvrefsplat-architecture.png" target="_blank" rel="noopener" aria-label="Open the full-resolution architecture in a new tab">
+          <img src="assets/mvrefsplat-architecture.png" width="2200" height="1123" loading="lazy" alt="MVRefSplat architecture showing Gaussian head pretraining, frozen reconstruction, trainable referring, and visibility-aware mask-to-Gaussian fusion.">
+        </a>
+        <figcaption>The frozen branch reconstructs the scene. The referring branch predicts a mask for each view, and visibility-aware fusion transfers these probabilities to the 3D Gaussians.</figcaption>
+      </figure>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <a class="back-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    <p>Page design inspired by <a href="https://nerfies.github.io/">Nerfies</a>
+      and its <a href="https://github.com/nerfies/nerfies.github.io">website source code</a>.</p>
+  </footer>
+</body>
+</html>
